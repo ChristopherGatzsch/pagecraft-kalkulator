@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pagecraft — Angebots-Kalkulator für Handwerker</title>
+<style>
+  :root{
+    --gold:#C8A04C; --gold-d:#a8842f; --ink:#1c1a15; --ink-2:#2a2620;
+    --soft:#5b5648; --paper:#fbf9f4; --card:#ffffff; --line:#e7e0cf; --shade:#f5f0e3;
+    --green:#3f7d4e; --red:#a5442f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper);color:var(--ink);line-height:1.5;padding:20px 14px 48px;font-size:15px}
+  .wrap{max-width:820px;margin:0 auto}
+  header{text-align:center;margin-bottom:8px}
+  .brand{font-size:15px;font-weight:700;letter-spacing:.02em}.brand i{color:var(--gold);font-style:italic}
+  h1{font-size:26px;margin:10px 0 4px;letter-spacing:-.01em}
+  .sub{color:var(--soft);font-size:14px}
+  .rule{height:3px;width:56px;background:var(--gold);margin:12px auto 22px;border-radius:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--gold-d);font-weight:700;margin-bottom:12px}
+  label{display:block;font-size:12.5px;color:var(--soft);margin:0 0 4px 2px;font-weight:600}
+  input,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:15px;background:#fff;color:var(--ink);font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--gold)}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+  .pos{display:grid;grid-template-columns:1fr 92px 92px 30px;gap:8px;align-items:end;margin-bottom:10px}
+  .pos .x{border:none;background:none;color:var(--red);font-size:20px;cursor:pointer;padding:0;height:40px}
+  .btn{display:inline-block;background:var(--ink);color:#fff;border:none;border-radius:9px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:none;color:var(--gold-d);border:1px dashed var(--gold)}
+  .row{display:flex;justify-content:space-between;padding:6px 0;font-size:14.5px}
+  .row b{font-variant-numeric:tabular-nums}
+  .breakeven{background:#fdf4e6;border:1px solid #e7c9a0;border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px;color:#7a5a2a}
+  .breakeven b{color:var(--red)}
+  .scen{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:8px}
+  .s{border:1px solid var(--line);border-radius:11px;padding:13px;text-align:center}
+  .s.mid{border-color:var(--gold);box-shadow:0 0 0 2px #C8A04C22}
+  .s .t{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);font-weight:700}
+  .s .p{font-size:22px;font-weight:800;margin:5px 0 2px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .s .m{font-size:12px;color:var(--green);font-weight:600}
+  .s .b{font-size:11.5px;color:var(--soft);margin-top:4px}
+  .foot{text-align:center;margin-top:22px;font-size:12px;color:#9a927f;line-height:1.6}
+  @media(max-width:600px){.g3,.scen{grid-template-columns:1fr}.pos{grid-template-columns:1fr 1fr 1fr 26px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Page<i>craft</i> · Studio</div>
+    <h1>Angebots-Kalkulator</h1>
+    <div class="sub">Für Handwerker: was ein Auftrag wirklich kosten muss — ehrlich gerechnet, mit Break-even.</div>
+    <div class="rule"></div>
+  </header>
+
+  <div class="card">
+    <h2>1 · Positionen</h2>
+    <div class="pos" style="color:var(--soft);font-size:11.5px;font-weight:600;margin-bottom:2px">
+      <span>Bezeichnung</span><span>Material €</span><span>Arbeit (Std)</span><span></span>
+    </div>
+    <div id="positions"></div>
+    <button class="btn ghost" id="addBtn">+ Position</button>
+  </div>
+
+  <div class="card">
+    <h2>2 · Rahmen</h2>
+    <div class="grid g3">
+      <div><label>Stundensatz (€/Std)</label><input id="rate" type="number" value="55" min="0"></div>
+      <div><label>Anfahrt (€, pauschal)</label><input id="travel" type="number" value="30" min="0"></div>
+      <div><label>Risiko-Puffer (%)</label><input id="buffer" type="number" value="10" min="0"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Umsatzsteuer</label>
+        <select id="vat">
+          <option value="0">Kleinunternehmer (0 % / §19)</option>
+          <option value="19">19 % MwSt</option>
+          <option value="7">7 % MwSt</option>
+        </select></div>
+      <div><label>Ziel-Gewinnmarge „fair" (%)</label><input id="margin" type="number" value="35" min="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3 · Ergebnis</h2>
+    <div class="row"><span>Material gesamt</span><b id="rMat">–</b></div>
+    <div class="row"><span>Arbeit (<span id="rHrs">0</span> Std)</span><b id="rLab">–</b></div>
+    <div class="row"><span>Anfahrt</span><b id="rTrav">–</b></div>
+    <div class="row" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span><b>Selbstkosten</b></span><b id="rCost">–</b></div>
+    <div class="row"><span>+ Risiko-Puffer</span><b id="rBuf">–</b></div>
+
+    <div class="breakeven">
+      <b>Break-even: <span id="rBE">–</span></b> netto — <b>darunter zahlst du drauf.</b>
+      Jeder Euro darüber ist Gewinn.
+    </div>
+
+    <div class="scen">
+      <div class="s"><div class="t">Knapp</div><div class="p" id="pLow">–</div><div class="m" id="mLow"></div><div class="b" id="bLow"></div></div>
+      <div class="s mid"><div class="t">Fair (empfohlen)</div><div class="p" id="pMid">–</div><div class="m" id="mMid"></div><div class="b" id="bMid"></div></div>
+      <div class="s"><div class="t">Stark</div><div class="p" id="pHigh">–</div><div class="m" id="mHigh"></div><div class="b" id="bHigh"></div></div>
+    </div>
+    <div style="font-size:12px;color:var(--soft);margin-top:10px" id="vatNote"></div>
+  </div>
+
+  <div class="foot">
+    <b>Pagecraft</b> · page-craft.de — Richtwerte, kein Finanz- oder Steuerberatungsprodukt.<br>
+    Preise netto, sofern nicht anders angegeben. Prüfe deine echten Kosten und deinen Markt.
+  </div>
+</div>
+
+<script>
+  const P = [];
+  const eur = n => (isFinite(n) ? n : 0).toLocaleString('de-DE', {style:'currency', currency:'EUR'});
+  const posBox = document.getElementById('positions');
+
+  function addPos(){ P.push({name:'', mat:'', hrs:''}); render(); }
+
+  function render(){
+    posBox.innerHTML = '';
+    P.forEach((p, i) => {
+      const row = document.createElement('div'); row.className = 'pos';
+      const mk = (type, key, ph, step) => {
+        const el = document.createElement('input');
+        el.placeholder = ph; el.value = p[key];
+        el.dataset.i = i; el.dataset.k = key;
+        if (type === 'num'){ el.type = 'number'; el.min = '0'; if (step) el.step = step; }
+        return el;
+      };
+      const x = document.createElement('button');
+      x.className = 'x'; x.textContent = '×'; x.title = 'entfernen'; x.dataset.del = i;
+      row.append(mk('text','name','z. B. Fliesen verlegen'), mk('num','mat','0'), mk('num','hrs','0','0.5'), x);
+      posBox.appendChild(row);
+    });
+    calc();
+  }
+
+  posBox.addEventListener('input', e => {
+    const i = e.target.dataset.i, k = e.target.dataset.k;
+    if (i !== undefined && k){ P[i][k] = e.target.value; calc(); }
+  });
+  posBox.addEventListener('click', e => {
+    const d = e.target.dataset.del;
+    if (d !== undefined){ P.splice(Number(d), 1); render(); }
+  });
+  ['rate','travel','buffer','vat','margin'].forEach(id =>
+    document.getElementById(id).addEventListener('input', calc));
+  document.getElementById('addBtn').addEventListener('click', addPos);
+
+  const num = id => parseFloat(document.getElementById(id).value) || 0;
+
+  function calc(){
+    const rate = num('rate'), travel = num('travel'), buffer = num('buffer'),
+          vat = num('vat'), margin = num('margin');
+    let mat = 0, hrs = 0;
+    P.forEach(p => { mat += parseFloat(p.mat) || 0; hrs += parseFloat(p.hrs) || 0; });
+    const lab = hrs * rate;
+    const cost = mat + lab + travel;
+    const buf = cost * (buffer / 100);
+    const be = cost + buf;
+    const set = (id, v) => document.getElementById(id).textContent = v;
+    set('rMat', eur(mat)); set('rHrs', (hrs || 0).toLocaleString('de-DE'));
+    set('rLab', eur(lab)); set('rTrav', eur(travel));
+    set('rCost', eur(cost)); set('rBuf', eur(buf)); set('rBE', eur(be));
+    [['Low', Math.max(margin - 20, 5)], ['Mid', margin], ['High', margin + 25]].forEach(([id, mrg]) => {
+      const net = be * (1 + mrg / 100), profit = net - be, gross = net * (1 + vat / 100);
+      set('p' + id, eur(net));
+      set('m' + id, '+' + eur(profit) + ' Gewinn');
+      set('b' + id, vat > 0 ? eur(gross) + ' brutto' : 'netto = brutto');
+    });
+    set('vatNote', vat > 0
+      ? '„Fair"-Marge ' + margin + ' %. Brutto enthält ' + vat + ' % USt.'
+      : 'Kleinunternehmer: keine USt, netto = Endpreis.');
+  }
+
+  addPos(); addPos();
+</script>
+</body>
+</html>
